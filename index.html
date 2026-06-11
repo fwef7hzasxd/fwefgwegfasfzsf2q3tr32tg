@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вершина — Горнолыжный курорт</title>
+<style>
+  :root {
+    --ice: #e8f4f8;
+    --deep: #0a1628;
+    --midnight: #0d2240;
+    --glacier: #a8d8ea;
+    --snow: #f5f9fc;
+    --pine: #1a4a2e;
+    --gold: #c8a84b;
+    --mist: rgba(255,255,255,0.08);
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--deep); color: #fff; font-family: var(--font-body); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: transparent;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,22,40,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(168,216,234,0.15);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nav-logo span { color: var(--glacier); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--glacier); }
+
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  #page-hero {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #mountain-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--glacier);
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 9vw, 9rem);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: #fff;
+    opacity: 0;
+    animation: fadeUp 1.1s 0.6s forwards;
+  }
+  .hero-title .accent { color: var(--glacier); font-style: italic; }
+  .hero-sub {
+    margin-top: 1.8rem;
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.04em;
+    opacity: 0;
+    animation: fadeUp 1s 1s forwards;
+  }
+  .hero-cta {
+    margin-top: 3rem;
+    display: flex; gap: 1rem; justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.3s forwards;
+    pointer-events: all;
+  }
+  .btn-primary {
+    padding: 0.85rem 2.2rem;
+    background: var(--glacier);
+    color: var(--deep);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: #c5e8f5; transform: translateY(-2px); }
+  .btn-outline {
+    padding: 0.85rem 2.2rem;
+    background: transparent;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--glacier); color: var(--glacier); transform: translateY(-2px); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0; animation: fadeIn 1s 2s forwards;
+    cursor: pointer;
+  }
+  .scroll-hint span { font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  .section-features {
+    background: var(--midnight);
+    padding: 7rem 3rem;
+  }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--glacier); margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #fff;
+    max-width: 560px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px;
+    margin-top: 4rem;
+    background: rgba(168,216,234,0.08);
+  }
+  .feature-card {
+    background: var(--midnight);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .feature-card:hover { background: rgba(168,216,234,0.06); }
+  .feature-icon {
+    width: 40px; height: 40px;
+    margin-bottom: 1.5rem;
+    color: var(--glacier);
+  }
+  .feature-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+    color: #fff;
+  }
+  .feature-card p { font-size: 0.875rem; color: rgba(255,255,255,0.5); line-height: 1.7; }
+
+  #snowfall {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: fall linear infinite;
+    top: -10px;
+  }
+
+  #page-slopes {
+    background: var(--deep);
+    min-height: 100vh;
+  }
+  .slopes-hero {
+    position: relative; height: 60vh; overflow: hidden;
+    display: flex; align-items: flex-end;
+  }
+  #slope-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .slopes-hero-text {
+    position: relative; z-index: 2;
+    padding: 3rem;
+    background: linear-gradient(to top, rgba(10,22,40,0.95) 0%, transparent 100%);
+    width: 100%;
+  }
+  .slopes-hero-text h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 400;
+    color: #fff;
+  }
+  .slope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    padding: 4rem 3rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .slope-card {
+    border: 0.5px solid rgba(168,216,234,0.15);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.3s;
+  }
+  .slope-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(168,216,234,0.04);
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+  }
+  .slope-card:hover::before { transform: translateY(0); }
+  .slope-card:hover { border-color: rgba(168,216,234,0.4); }
+  .slope-difficulty {
+    display: inline-block;
+    width: 14px; height: 14px; border-radius: 50%;
+    margin-bottom: 1rem;
+  }
+  .diff-green { background: #4caf7d; }
+  .diff-blue { background: #4a90d9; }
+  .diff-red { background: #e05252; }
+  .diff-black { background: #1a1a2e; border: 1px solid rgba(255,255,255,0.5); }
+  .slope-card h3 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; margin-bottom: 0.5rem; }
+  .slope-card .slope-meta { font-size: 0.8rem; color: rgba(255,255,255,0.45); line-height: 2; }
+  .slope-bar-wrap { margin-top: 1.5rem; }
+  .slope-bar-label { font-size: 0.7rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+  .slope-bar { height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+  .slope-bar-fill { height: 100%; background: var(--glacier); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 0.5px solid rgba(168,216,234,0.12);
+    border-bottom: 0.5px solid rgba(168,216,234,0.12);
+    margin: 0 3rem;
+  }
+  .stat-cell {
+    padding: 2.5rem 2rem;
+    border-right: 0.5px solid rgba(168,216,234,0.12);
+    text-align: center;
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    color: var(--glacier);
+    display: block;
+  }
+  .stat-label { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 0.3rem; display: block; }
+
+  #page-booking {
+    background: var(--snow);
+    color: var(--deep);
+    min-height: 100vh;
+  }
+  .booking-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  .booking-left {
+    background: var(--deep);
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .booking-left h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .booking-left p { color: rgba(255,255,255,0.5); line-height: 1.8; font-size: 0.95rem; max-width: 380px; }
+  .booking-packages { margin-top: 3rem; display: flex; flex-direction: column; gap: 1rem; }
+  .pkg-card {
+    border: 0.5px solid rgba(168,216,234,0.2);
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: border-color 0.25s, background 0.25s;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .pkg-card:hover { border-color: var(--glacier); background: rgba(168,216,234,0.05); }
+  .pkg-card.selected { border-color: var(--glacier); background: rgba(168,216,234,0.08); }
+  .pkg-radio {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid rgba(168,216,234,0.4);
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pkg-card.selected .pkg-radio { border-color: var(--glacier); }
+  .pkg-card.selected .pkg-radio::after {
+    content: ''; width: 8px; height: 8px; background: var(--glacier); border-radius: 50%;
+  }
+  .pkg-info { flex: 1; }
+  .pkg-name { font-size: 0.9rem; font-weight: 500; color: #fff; }
+  .pkg-desc { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+  .pkg-price { font-family: var(--font-display); font-size: 1.2rem; color: var(--glacier); }
+
+  .booking-right {
+    padding: 8rem 3rem 4rem;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--snow);
+  }
+  .form-title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 400; color: var(--deep); margin-bottom: 0.5rem; }
+  .form-sub { font-size: 0.85rem; color: rgba(10,22,40,0.5); margin-bottom: 2.5rem; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+  .form-group label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(10,22,40,0.5); }
+  .form-group input, .form-group select, .form-group textarea {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(10,22,40,0.2);
+    padding: 0.6rem 0;
+    font-size: 0.95rem;
+    color: var(--deep);
+    font-family: var(--font-body);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--deep);
+  }
+  .form-group textarea { resize: none; height: 80px; }
+  .form-group input::placeholder { color: rgba(10,22,40,0.25); }
+
+  #typing-preview {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--deep);
+    min-height: 1.5rem;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .form-submit {
+    width: 100%;
+    padding: 1rem;
+    background: var(--deep);
+    color: #fff;
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover { background: var(--midnight); transform: translateY(-1px); }
+
+  .success-message {
+    display: none;
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  .success-message .check {
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 2px solid var(--pine);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.5rem;
+    color: var(--pine);
+    animation: scaleIn 0.4s ease;
+  }
+  .success-message h3 { font-family: var(--font-display); font-size: 1.6rem; color: var(--deep); font-weight: 400; }
+  .success-message p { color: rgba(10,22,40,0.5); margin-top: 0.5rem; font-size: 0.9rem; }
+
+  #cursor-trail { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+  .cursor-dot {
+    position: absolute;
+    width: 5px; height: 5px;
+    background: rgba(168,216,234,0.6);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: dotFade 0.8s forwards;
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.3; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.15); } }
+  @keyframes dotFade { from { opacity: 0.6; transform: translate(-50%,-50%) scale(1); } to { opacity: 0; transform: translate(-50%,-50%) scale(0); } }
+  @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes slideInLeft { from { transform: translateX(-60px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes slideInRight { from { transform: translateX(60px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s, transform 0.7s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .page-transition {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--deep);
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+  .page-transition.in { animation: wipeIn 0.45s ease-in forwards; }
+  .page-transition.out { animation: wipeOut 0.45s ease-out forwards; }
+  @keyframes wipeIn { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @keyframes wipeOut { from { transform: translateY(0); } to { transform: translateY(100%); } }
+
+  .kbd-hints {
+    position: fixed; bottom: 1.5rem; right: 2rem;
+    z-index: 50; font-size: 0.65rem;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.1em;
+    display: flex; flex-direction: column; gap: 0.25rem; align-items: flex-end;
+  }
+  .kbd-hints kbd {
+    display: inline-block;
+    border: 0.5px solid rgba(255,255,255,0.2);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-family: var(--font-body);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); margin: 0 1.5rem; }
+    .booking-layout { grid-template-columns: 1fr; }
+    .booking-left { padding: 6rem 1.5rem 2rem; }
+    .booking-right { padding: 2rem 1.5rem 4rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .slope-grid, .section-features { padding: 3rem 1.5rem; }
+  }
+
+  .aurora {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.12;
+    animation: auroraFloat 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes auroraFloat { from { transform: translate(0,0) scale(1); } to { transform: translate(20px,30px) scale(1.1); } }
+</style>
+</head>
+<body>
+
+<div id="cursor-trail"></div>
+<div id="snowfall"></div>
+<div class="page-transition" id="pg-transition"></div>
+
+<nav id="main-nav">
+  <a class="nav-logo" onclick="goPage('hero')">Вер<span>шина</span></a>
+  <ul class="nav-links">
+    <li><a onclick="goPage('hero')" data-page="hero">Главная</a></li>
+    <li><a onclick="goPage('slopes')" data-page="slopes">Трассы</a></li>
+    <li><a onclick="goPage('booking')" data-page="booking">Бронирование</a></li>
+  </ul>
+</nav>
+
+<div class="kbd-hints" id="kbd-hints">
+  <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> — переключить страницу</span>
+  <span><kbd>←</kbd><kbd>→</kbd> — навигация</span>
+</div>
+
+<div class="page active" id="page-hero">
+  <section id="hero-section" style="position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+    <canvas id="mountain-canvas"></canvas>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Горнолыжный курорт · Алтай · 2 400 м</p>
+      <h1 class="hero-title">Там, где<br>живёт <span class="accent">зима</span></h1>
+      <p class="hero-sub">Более 48 трасс · Свежий снег 160 дней в году · С нами с 1998</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="goPage('booking')">Забронировать</button>
+        <button class="btn-outline" onclick="goPage('slopes')">Трассы</button>
+      </div>
+    </div>
+    <div class="scroll-hint" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'})">
+      <span>Листать</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <section class="section-features" id="features-section">
+    <div style="max-width:1100px;margin:0 auto;">
+      <p class="section-label reveal">Почему мы</p>
+      <h2 class="section-title reveal">Курорт, созданный для тех, кто ценит настоящее</h2>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <svg class="feature-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M20 4l4 8 9 1-6.5 6.3 1.5 9-8-4.2-8 4.2 1.5-9L7 13l9-1z"/>
+          </svg>
+          <h3>Система оснежения</h3>
+          <p>Пушки последнего поколения обеспечивают идеальное покрытие даже при +2°C. Трассы готовы 180 дней в году.</p>
+        </div>
+        <div class="feature-card reveal">
+          <svg class="feature-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 32V18l12-12 12 12v14H24v-8h-8v8z"/>
+          </svg>
+          <h3>Инфраструктура</h3>
+          <p>12 подъёмников, 3 гондольных линии, ски-кафе и VIP-ложи на высоте 2 100 метров с видом на весь хребет.</p>
+        </div>
+        <div class="feature-card reveal">
+          <svg class="feature-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="20" cy="20" r="12"/>
+            <path d="M20 8v12l6 4"/>
+          </svg>
+          <h3>Ночное катание</h3>
+          <p>Освещение 14 трасс с 18:00 до 23:00. Атмосфера совершенно иная, адреналин удваивается.</p>
+        </div>
+        <div class="feature-card reveal">
+          <svg class="feature-icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 28l8-16 8 16M15 22h10"/>
+          </svg>
+          <h3>Школа горных лыж</h3>
+          <p>48 сертифицированных инструкторов. Программы от первого шага до фрирайда. Дети с 3 лет.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="page" id="page-slopes">
+  <section class="slopes-hero">
+    <canvas id="slope-canvas"></canvas>
+    <div class="slopes-hero-text">
+      <p class="section-label" style="margin-bottom:0.5rem">48 трасс</p>
+      <h1>Карта трасс</h1>
+    </div>
+  </section>
+
+  <div class="stats-row">
+    <div class="stat-cell reveal">
+      <span class="stat-number" data-count="2400">0</span>
+      <span class="stat-label">Высота, м</span>
+    </div>
+    <div class="stat-cell reveal">
+      <span class="stat-number" data-count="48">0</span>
+      <span class="stat-label">Трасс</span>
+    </div>
+    <div class="stat-cell reveal">
+      <span class="stat-number" data-count="160">0</span>
+      <span class="stat-label">Снежных дней</span>
+    </div>
+    <div class="stat-cell reveal">
+      <span class="stat-number" data-count="12">0</span>
+      <span class="stat-label">Подъёмников</span>
+    </div>
+  </div>
+
+  <div class="slope-grid">
+    <div class="slope-card reveal" onclick="this.classList.toggle('slope-expanded')">
+      <div class="slope-difficulty diff-green"></div>
+      <h3>Берёзовая</h3>
+      <div class="slope-meta">Длина: 1 800 м<br>Перепад: 340 м<br>Сложность: Начинающие</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>42%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="42"></div></div>
+      </div>
+    </div>
+    <div class="slope-card reveal" onclick="this.classList.toggle('slope-expanded')">
+      <div class="slope-difficulty diff-blue"></div>
+      <h3>Голубой каньон</h3>
+      <div class="slope-meta">Длина: 3 200 м<br>Перепад: 680 м<br>Сложность: Средний</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>71%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="71"></div></div>
+      </div>
+    </div>
+    <div class="slope-card reveal" onclick="this.classList.toggle('slope-expanded')">
+      <div class="slope-difficulty diff-red"></div>
+      <h3>Орлиное крыло</h3>
+      <div class="slope-meta">Длина: 4 500 м<br>Перепад: 960 м<br>Сложность: Сложный</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>58%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="58"></div></div>
+      </div>
+    </div>
+    <div class="slope-card reveal" onclick="this.classList.toggle('slope-expanded')">
+      <div class="slope-difficulty diff-black"></div>
+      <h3>Чёрная стрела</h3>
+      <div class="slope-meta">Длина: 2 900 м<br>Перепад: 1 120 м<br>Сложность: Экспертный</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>25%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="25"></div></div>
+      </div>
+    </div>
+    <div class="slope-card reveal">
+      <div class="slope-difficulty diff-blue"></div>
+      <h3>Лунная долина</h3>
+      <div class="slope-meta">Длина: 2 600 м<br>Перепад: 520 м<br>Сложность: Средний</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>63%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="63"></div></div>
+      </div>
+    </div>
+    <div class="slope-card reveal">
+      <div class="slope-difficulty diff-green"></div>
+      <h3>Детская горка</h3>
+      <div class="slope-meta">Длина: 450 м<br>Перепад: 80 м<br>Сложность: Для детей</div>
+      <div class="slope-bar-wrap">
+        <div class="slope-bar-label"><span>Загруженность</span><span>35%</span></div>
+        <div class="slope-bar"><div class="slope-bar-fill" data-fill="35"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-booking">
+  <div class="booking-layout">
+    <div class="booking-left">
+      <div class="aurora" style="width:400px;height:400px;background:#a8d8ea;top:-100px;left:-100px;animation-duration:9s;"></div>
+      <div class="aurora" style="width:300px;height:300px;background:#1a4a2e;bottom:-80px;right:-80px;animation-duration:7s;animation-direction:alternate-reverse;"></div>
+      <p class="section-label" style="color:var(--glacier)">Сезон 2024–2025</p>
+      <h1>Выберите<br>свой пакет</h1>
+      <p>Все пакеты включают безлимитный подъёмник, услуги лыжного сервиса и доступ к SPA-зоне. Питание и проживание — по выбору.</p>
+      <div class="booking-packages" id="pkg-list">
+        <div class="pkg-card selected" data-pkg="day" onclick="selectPkg(this)">
+          <div class="pkg-radio"></div>
+          <div class="pkg-info">
+            <div class="pkg-name">День на склоне</div>
+            <div class="pkg-desc">Всё включено, 1 день</div>
+          </div>
+          <div class="pkg-price">3 900 ₽</div>
+        </div>
+        <div class="pkg-card" data-pkg="week" onclick="selectPkg(this)">
+          <div class="pkg-radio"></div>
+          <div class="pkg-info">
+            <div class="pkg-name">Недельный</div>
+            <div class="pkg-desc">7 дней + инструктор в первый день</div>
+          </div>
+          <div class="pkg-price">21 500 ₽</div>
+        </div>
+        <div class="pkg-card" data-pkg="season" onclick="selectPkg(this)">
+          <div class="pkg-radio"></div>
+          <div class="pkg-info">
+            <div class="pkg-name">Сезонный абонемент</div>
+            <div class="pkg-desc">Весь сезон, приоритетный подъём</div>
+          </div>
+          <div class="pkg-price">68 000 ₽</div>
+        </div>
+        <div class="pkg-card" data-pkg="family" onclick="selectPkg(this)">
+          <div class="pkg-radio"></div>
+          <div class="pkg-info">
+            <div class="pkg-name">Семейный (2+2)</div>
+            <div class="pkg-desc">7 дней, дети бесплатно</div>
+          </div>
+          <div class="pkg-price">38 000 ₽</div>
+        </div>
+      </div>
+    </div>
+    <div class="booking-right">
+      <div id="booking-form-wrap">
+        <h2 class="form-title">Заявка на бронирование</h2>
+        <p class="form-sub">Введите данные — мы свяжемся в течение часа</p>
+        <div id="typing-preview"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Имя</label>
+            <input type="text" id="input-name" placeholder="Алексей" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>Фамилия</label>
+            <input type="text" id="input-surname" placeholder="Новиков" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="input-email" placeholder="alex@example.com">
+        </div>
+        <div class="form-group">
+          <label>Дата заезда</label>
+          <input type="date" id="input-date">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Взрослых</label>
+            <input type="number" id="input-adults" min="1" max="10" value="2">
+          </div>
+          <div class="form-group">
+            <label>Детей</label>
+            <input type="number" id="input-children" min="0" max="10" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Пожелания</label>
+          <textarea id="input-wishes" placeholder="Любые дополнительные пожелания…"></textarea>
+        </div>
+        <button class="form-submit" id="submit-btn" onclick="submitForm()">Отправить заявку →</button>
+      </div>
+      <div class="success-message" id="success-msg">
+        <div class="check">✓</div>
+        <h3>Заявка принята!</h3>
+        <p>Мы свяжемся с вами в ближайший час.<br>Ждём вас на склонах!</p>
+        <button class="btn-outline" style="margin-top:2rem;color:var(--deep);border-color:rgba(10,22,40,0.3)" onclick="resetForm()">Новая заявка</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const pages = ['hero','slopes','booking'];
+let currentPage = 'hero';
+
+function goPage(name) {
+  if (name === currentPage) return;
+  const tr = document.getElementById('pg-transition');
+  tr.className = 'page-transition in';
+  setTimeout(() => {
+    document.getElementById('page-' + currentPage).classList.remove('active');
+    document.getElementById('page-' + name).classList.add('active');
+    currentPage = name;
+    updateNav();
+    window.scrollTo(0, 0);
+    tr.className = 'page-transition out';
+    setTimeout(() => { tr.className = 'page-transition'; }, 450);
+    requestAnimationFrame(() => {
+      checkReveal();
+      if (name === 'slopes') { initSlopeCanvas(); animateBars(); animateCounters(); }
+      if (name === 'hero') initMountainCanvas();
+    });
+  }, 450);
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === currentPage);
+  });
+  const isDark = currentPage !== 'booking';
+  document.querySelectorAll('.kbd-hints').forEach(el => {
+    el.style.color = isDark ? 'rgba(255,255,255,0.25)' : 'rgba(10,22,40,0.25)';
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  const idx = pages.indexOf(currentPage);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goPage(pages[Math.min(idx+1, pages.length-1)]);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goPage(pages[Math.max(idx-1, 0)]);
+  if (e.key === '1') goPage('hero');
+  if (e.key === '2') goPage('slopes');
+  if (e.key === '3') goPage('booking');
+});
+
+const trail = document.getElementById('cursor-trail');
+let lastX = 0, lastY = 0;
+document.addEventListener('mousemove', e => {
+  if (Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) < 6) return;
+  lastX = e.clientX; lastY = e.clientY;
+  const dot = document.createElement('div');
+  dot.className = 'cursor-dot';
+  dot.style.left = e.clientX + 'px';
+  dot.style.top = e.clientY + 'px';
+  trail.appendChild(dot);
+  setTimeout(() => dot.remove(), 800);
+});
+
+function createFlake() {
+  const f = document.createElement('div');
+  f.className = 'flake';
+  const sz = Math.random() * 4 + 1;
+  const dur = Math.random() * 6 + 5;
+  f.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}vw;opacity:${Math.random()*0.5+0.2};animation-duration:${dur}s;animation-delay:-${Math.random()*dur}s;`;
+  document.getElementById('snowfall').appendChild(f);
+}
+for (let i = 0; i < 60; i++) createFlake();
+
+function initMountainCanvas() {
+  const canvas = document.getElementById('mountain-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, mouse = { x: 0.5, y: 0.5 }, raf;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) / W;
+    mouse.y = (e.clientY - r.top) / H;
+  });
+
+  function drawMountain(ctx, pts, fillColor, strokeColor) {
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    pts.forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+    if (strokeColor) {
+      ctx.beginPath();
+      pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+  }
+
+  let t = 0;
+  function draw() {
+    if (!document.getElementById('page-hero').classList.contains('active')) { cancelAnimationFrame(raf); return; }
+    raf = requestAnimationFrame(draw);
+    ctx.clearRect(0, 0, W, H);
+    t += 0.003;
+
+    const mx = (mouse.x - 0.5) * 30;
+    const my = (mouse.y - 0.5) * 20;
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#040c1a');
+    sky.addColorStop(0.5, '#0a1628');
+    sky.addColorStop(1, '#162840');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    const seed = [0.13,0.27,0.41,0.55,0.68,0.77,0.88,0.19,0.32,0.46,0.61,0.73,0.84,0.92,0.05,0.37,0.53,0.65,0.79];
+    seed.forEach((s, i) => {
+      const sx = s * W + Math.sin(t + i) * 1.5 + mx * 0.1;
+      const sy = (seed[(i+7)%seed.length] * 0.45) * H + Math.cos(t * 0.5 + i) * 1 + my * 0.05;
+      const r = 0.5 + Math.abs(Math.sin(t * 2 + i)) * 1;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${0.3 + Math.abs(Math.sin(t + i)) * 0.5})`;
+      ctx.fill();
+    });
+
+    const base = H * 0.75;
+    drawMountain(ctx, [
+      [W * 0.0 + mx * 0.05, base - 60],
+      [W * 0.2 + mx * 0.06, base - 260],
+      [W * 0.38 + mx * 0.07, base - 150],
+      [W * 0.52 + mx * 0.08, base - 340 + my * 0.5],
+      [W * 0.65 + mx * 0.06, base - 200],
+      [W * 0.78 + mx * 0.05, base - 430 + my * 0.4],
+      [W * 0.88 + mx * 0.04, base - 260],
+      [W * 1.0 + mx * 0.03, base - 140]
+    ], '#0d2240', 'rgba(168,216,234,0.15)');
+
+    drawMountain(ctx, [
+      [W * 0.0 + mx * 0.1, base - 20],
+      [W * 0.15 + mx * 0.12, base - 190],
+      [W * 0.32 + mx * 0.14, base - 280 + my * 0.6],
+      [W * 0.5 + mx * 0.15, base - 160],
+      [W * 0.62 + mx * 0.13, base - 350 + my * 0.5],
+      [W * 0.75 + mx * 0.11, base - 220],
+      [W * 0.85 + mx * 0.1, base - 310],
+      [W * 1.0 + mx * 0.08, base - 100]
+    ], '#162840', 'rgba(168,216,234,0.2)');
+
+    const snowPts = [
+      { x: W * 0.32 + mx * 0.14, y: base - 280 + my * 0.6 },
+      { x: W * 0.62 + mx * 0.13, y: base - 350 + my * 0.5 },
+      { x: W * 0.85 + mx * 0.1, y: base - 310 },
+    ];
+    snowPts.forEach(pt => {
+      const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 60);
+      grad.addColorStop(0, 'rgba(220,240,255,0.35)');
+      grad.addColorStop(1, 'rgba(220,240,255,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(pt.x, pt.y + 15, 55, 35, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    drawMountain(ctx, [
+      [0, H - 80],
+      [W * 0.25, H - 160],
+      [W * 0.5, H - 120],
+      [W * 0.75, H - 200],
+      [W, H - 90]
+    ], '#0a1628');
+
+    for (let i = 0; i < 18; i++) {
+      const tx = (i / 18) * W + Math.sin(i * 2.3) * 40 + mx * 0.08;
+      const ty = H - 100 - Math.sin(i * 1.7) * 60;
+      const th = 30 + Math.abs(Math.sin(i * 3.1)) * 40;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - th);
+      ctx.lineTo(tx + 10, ty);
+      ctx.lineTo(tx - 10, ty);
+      ctx.closePath();
+      ctx.fillStyle = '#0d2240';
+      ctx.fill();
+    }
+  }
+  draw();
+}
+
+function initSlopeCanvas() {
+  const canvas = document.getElementById('slope-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#1a4a80');
+  sky.addColorStop(1, '#2a6ba8');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  const slope = ctx.createLinearGradient(0, 0, 0, H);
+  slope.addColorStop(0, '#d0e8f5');
+  slope.addColorStop(1, '#a8cce0');
+  ctx.fillStyle = slope;
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, H * 0.5);
+  ctx.quadraticCurveTo(W * 0.4, H * 0.2, W, H * 0.35);
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 12; i++) {
+    const tx = (i / 12) * W * 0.9 + 30;
+    const ty = H * 0.45 - Math.abs(Math.sin(i * 1.3)) * 50;
+    const th = 35 + Math.sin(i * 2) * 20;
+    ctx.fillStyle = '#1a4a2e';
+    for (let l = 0; l < 3; l++) {
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - th - l * 15);
+      ctx.lineTo(tx + 12 + l * 4, ty - th * 0.4 + l * 12);
+      ctx.lineTo(tx - 12 - l * 4, ty - th * 0.4 + l * 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  const skiers = Array.from({length: 5}, (_, i) => ({
+    x: Math.random() * W, y: H * 0.3 + Math.random() * H * 0.3,
+    vx: 1.5 + Math.random() * 2, vy: 0.5 + Math.random() * 1.5,
+    size: 3 + Math.random() * 3
+  }));
+
+  function animateSkiers() {
+    if (!document.getElementById('page-slopes').classList.contains('active')) return;
+    ctx.fillStyle = slope;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H * 0.5);
+    ctx.quadraticCurveTo(W * 0.4, H * 0.2, W, H * 0.35);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    skiers.forEach(s => {
+      s.x += s.vx; s.y += s.vy;
+      if (s.x > W + 20 || s.y > H + 10) { s.x = -10; s.y = H * 0.25 + Math.random() * H * 0.2; }
+      ctx.fillStyle = '#0a1628';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y, s.size, s.size * 1.5, Math.atan2(s.vy, s.vx), 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(animateSkiers);
+  }
+  animateSkiers();
+}
+
+let barsAnimated = false;
+function animateBars() {
+  if (barsAnimated) return;
+  barsAnimated = true;
+  document.querySelectorAll('.slope-bar-fill').forEach((bar, i) => {
+    setTimeout(() => {
+      bar.style.width = bar.dataset.fill + '%';
+    }, i * 120 + 200);
+  });
+}
+
+let countersAnimated = false;
+function animateCounters() {
+  if (countersAnimated) return;
+  countersAnimated = true;
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    let start = 0;
+    const dur = 1400;
+    const step = 16;
+    const inc = target / (dur / step);
+    const iv = setInterval(() => {
+      start = Math.min(start + inc, target);
+      el.textContent = Math.round(start).toLocaleString('ru');
+      if (start >= target) clearInterval(iv);
+    }, step);
+  });
+}
+
+function checkReveal() {
+  document.querySelectorAll('.reveal').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.92) el.classList.add('visible');
+  });
+}
+window.addEventListener('scroll', checkReveal);
+checkReveal();
+
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+const preview = document.getElementById('typing-preview');
+function updatePreview() {
+  const name = document.getElementById('input-name')?.value || '';
+  const surname = document.getElementById('input-surname')?.value || '';
+  const combined = [name, surname].filter(Boolean).join(' ');
+  if (combined.length > 0) {
+    preview.textContent = 'Заявка для: ' + combined;
+    preview.style.opacity = '1';
+  } else {
+    preview.style.opacity = '0';
+  }
+}
+
+document.getElementById('input-name')?.addEventListener('input', e => {
+  updatePreview();
+  spawnInputParticle(e.target);
+});
+document.getElementById('input-surname')?.addEventListener('input', e => {
+  updatePreview();
+  spawnInputParticle(e.target);
+});
+document.getElementById('input-email')?.addEventListener('input', e => spawnInputParticle(e.target));
+document.getElementById('input-wishes')?.addEventListener('input', e => spawnInputParticle(e.target));
+
+function spawnInputParticle(input) {
+  const rect = input.getBoundingClientRect();
+  const dot = document.createElement('div');
+  dot.style.cssText = `position:fixed;left:${rect.left + Math.random()*rect.width}px;top:${rect.top}px;width:4px;height:4px;background:rgba(10,22,40,0.4);border-radius:50%;pointer-events:none;z-index:9999;animation:dotFade 0.6s forwards;transform:translate(-50%,-100%)`;
+  document.body.appendChild(dot);
+  setTimeout(() => dot.remove(), 700);
+}
+
+function selectPkg(el) {
+  document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function submitForm() {
+  const name = document.getElementById('input-name').value.trim();
+  const email = document.getElementById('input-email').value.trim();
+  if (!name || !email) {
+    /* shake */
+    const btn = document.getElementById('submit-btn');
+    btn.style.animation = 'none';
+    btn.style.transform = 'translateX(-6px)';
+    setTimeout(() => {
+      btn.style.transition = 'transform 0.5s cubic-bezier(0.36,0.07,0.19,0.97)';
+      btn.style.transform = 'translateX(0)';
+    }, 50);
+    return;
+  }
+  document.getElementById('booking-form-wrap').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+}
+
+function resetForm() {
+  document.getElementById('booking-form-wrap').style.display = 'block';
+  document.getElementById('success-msg').style.display = 'none';
+  document.getElementById('input-name').value = '';
+  document.getElementById('input-surname').value = '';
+  document.getElementById('input-email').value = '';
+  document.getElementById('input-wishes').value = '';
+  preview.style.opacity = '0';
+}
+
+initMountainCanvas();
+checkReveal();
+updateNav();
+</script>
+</body>
+</html>
